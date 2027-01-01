@@ -1,0 +1,54 @@
+name: Build & Publish NYZ AI APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build APK dengan Cordova
+        run: |
+          npm install -g cordova
+          cordova create app com.nyz.ai "NYZ AI"
+          rm -rf app/www/*
+          cp -r www/* app/www/
+          cd app
+          cordova platform add android
+          cordova build android
+          cp platforms/android/app/build/outputs/apk/debug/app-debug.apk ../NYZ-AI.apk
+
+      - name: Upload Artifact APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NYZ-AI-APK
+          path: NYZ-AI.apk
+
+      - name: Publish ke GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0-${{ github.run_number }}
+          name: NYZ AI Build #${{ github.run_number }}
+          files: NYZ-AI.apk

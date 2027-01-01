@@ -19,8 +19,8 @@ jobs:
           java-version: "17"
       - name: Build APK dengan Cordova
         env:
-          ANDROID_HOME: /usr/local/android-sdk
-          ANDROID_SDK_ROOT: /usr/local/android-sdk
+          ANDROID_HOME: /home/runner/android-sdk
+          ANDROID_SDK_ROOT: /home/runner/android-sdk
         run: |
           set -e
           mkdir -p "$ANDROID_HOME/cmdline-tools"
